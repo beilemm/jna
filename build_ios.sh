@@ -71,8 +71,11 @@ FFI_LIB="$FFI_BUILD/.libs/libffi.a"
 test -f "$FFI_LIB"
 
 # ---- 3. Compile jnidispatch ----
-JNI_VER="$(grep -E '^JNA_JNI_VERSION=' "$NATIVE/Makefile" | head -1 | sed -E 's/^JNA_JNI_VERSION=([^ ]+).*/\1/')"
-CHECKSUM="$(grep -E '^CHECKSUM=' "$NATIVE/Makefile" | head -1 | sed -E 's/^CHECKSUM=([^ ]+).*/\1/')"
+# NOTE: native/Makefile holds stale placeholders (5.1.0). The real values come from common.xml
+# (the ant build injects them), and Java checks the native version at load time.
+prop() { grep -E "name=\"$1\"" "$JNA/common.xml" | head -1 | sed -E 's/.*value="([^"]*)".*/\1/'; }
+JNI_VER="$(prop jni.major).$(prop jni.minor).$(prop jni.revision)"
+CHECKSUM="$(prop jni.md5)"
 echo "JNA_JNI_VERSION=$JNI_VER CHECKSUM=$CHECKSUM"
 
 # NOTE: FFI_MMAP_EXEC_WRIT is intentionally NOT defined: on iOS libffi uses
