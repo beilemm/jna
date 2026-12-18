@@ -22,6 +22,16 @@ workflows:
           codesign -f -s - artifacts/libjnidispatch.dylib
           codesign -f -s - artifacts/libjnidispatch.jnilib
           codesign -dv artifacts/libjnidispatch.dylib
+      - name: Build jna-ios.jar (iOS dylib injected into jna.jar)
+        script: |
+          if [ -f dist/jna.jar ]; then JAR=dist/jna.jar; else JAR=jna-5.19.1/dist/jna.jar; fi
+          cp "$JAR" artifacts/jna-ios.jar
+          # JNA resolves Apple arm64 as com/sun/jna/darwin-aarch64/, so replace that entry
+          mkdir -p stage/com/sun/jna/darwin-aarch64
+          cp artifacts/libjnidispatch.jnilib stage/com/sun/jna/darwin-aarch64/libjnidispatch.jnilib
+          (cd stage && zip -r ../artifacts/jna-ios.jar com)
+          unzip -l artifacts/jna-ios.jar | grep darwin-aarch64
     artifacts:
       - artifacts/*.dylib
       - artifacts/*.jnilib
+      - artifacts/*.jar
