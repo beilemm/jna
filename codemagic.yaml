@@ -1,0 +1,27 @@
+workflows:
+  jna-ios-build:
+    name: Build JNA 5.19.1 for iOS (arm64)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install build dependencies
+        script: |
+          brew install autoconf automake libtool openjdk@17
+      - name: Build libjnidispatch for iOS arm64
+        script: |
+          chmod +x build_ios.sh
+          ./build_ios.sh
+      - name: Collect artifacts
+        script: |
+          mkdir -p artifacts
+          cp build_ios/libjnidispatch.dylib artifacts/
+          cp build_ios/libjnidispatch.jnilib artifacts/
+          # Ad-hoc sign both files so they can be loaded on a jailbroken/sideloaded setup
+          codesign -f -s - artifacts/libjnidispatch.dylib
+          codesign -f -s - artifacts/libjnidispatch.jnilib
+          codesign -dv artifacts/libjnidispatch.dylib
+    artifacts:
+      - artifacts/*.dylib
+      - artifacts/*.jnilib
